@@ -57,7 +57,7 @@
           root = ./.;
           fileset = nixpkgs.lib.fileset.unions [
             ./packages
-            ./tests
+            (nixpkgs.lib.fileset.difference ./tests ./tests/nixos)
             ./pytest.ini
           ];
         };
@@ -172,6 +172,11 @@
 
           # Default package is ansible-deployer
           default = self.packages.${system}.ansible-deployer;
+        };
+
+        # Needs a Linux builder with the uid-range system feature (systemd-nspawn test).
+        checks = nixpkgs.lib.optionalAttrs (system == "x86_64-linux") {
+          vm-manager-module = import ./tests/nixos/vm-manager-module.nix { inherit pkgs self system; };
         };
 
         # Applications

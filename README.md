@@ -527,7 +527,8 @@ nix develop
 # Run tests
 sudo nix develop -c python3 -m pytest tests/ -v
 
-# `nix build` / `nix flake check` also run each package's tests (tests/<package>/)
+# `nix build` / `nix flake check` also run each package's tests (tests/<package>/);
+# `nix flake check` additionally boots an nspawn container with the NixOS module (tests/nixos/)
 
 # Format code
 black packages/

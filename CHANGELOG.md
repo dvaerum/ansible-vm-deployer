@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Split into three Python packages** under `packages/`: `vm-tools-common` (shared library), `ansible-deployer` and `vm-manager`, each with its own `pyproject.toml` and accurate dependencies. Previously `vm-manager` was built from the `ansible-deployer` project and reached into `ansible_deployer.metadata_manager`.
 - **`MetadataManager` moved** from `ansible_deployer.metadata_manager` to `vm_tools_common.metadata_manager`.
 - **Tests run during `nix build` / `nix flake check`** (`doCheck`); `tests/` is split into `ansible_deployer/`, `vm_manager/` and `vm_tools_common/`, one per package.
+- Added `checks.x86_64-linux.vm-manager-module`: a NixOS test (systemd-nspawn) that runs the `vm-manager` module and daemon plus `ansible-deployer` against a real libvirt.
 - Fixed the setuptools license deprecation warnings, the missing `meta` on flake apps, and an un-awaited coroutine in a `test_tag_cleaner.py` test.
 
 ### Changed - VM Manager (Two-Phase Broken VM Timeout)
