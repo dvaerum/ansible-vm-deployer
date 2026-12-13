@@ -97,7 +97,7 @@ def test_ansible_executor_list_logs_with_files(tmp_path):
 # Test MetadataManager (mocked)
 def test_metadata_manager_mark_in_use():
     """Test marking VM as in use."""
-    from ansible_deployer.metadata_manager import MetadataManager
+    from vm_tools_common.metadata_manager import MetadataManager
     import libvirt
 
     mock_domain = Mock()
@@ -124,7 +124,7 @@ def test_metadata_manager_mark_in_use():
 
 def test_metadata_manager_mark_available():
     """Test marking VM as available."""
-    from ansible_deployer.metadata_manager import MetadataManager
+    from vm_tools_common.metadata_manager import MetadataManager
     import libvirt
 
     mock_domain = Mock()

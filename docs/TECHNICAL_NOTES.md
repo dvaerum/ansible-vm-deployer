@@ -1048,13 +1048,13 @@ pytest tests/ -v
 
 | File | Tests | Coverage |
 |------|-------|----------|
-| `tests/test_integration.py` | 45 tests | Config (load/save/search/multi-host), AnsibleExecutor, MetadataManager, VMManager (multi-host connect/list/lookup/tag-ops/network/errors), full workflow |
-| `tests/test_allocate_vms.py` | 43 tests | VM allocation, multi-host allocation, auto-exclude broken tag, find available VMs |
-| `tests/test_vm_operations.py` | 45 tests | Tag CRUD, IP resolution (ARP/agent/lease, loopback filtering), state strings |
-| `tests/test_metadata_manager.py` | 41 tests | MetadataManager get/set/claim/clear, bulk writes, XML namespace handling |
-| `tests/test_log_prefix.py` | 20 tests | Prefix sanitization, subdirectory creation, repeat task ID suffixes |
-| `tests/test_tag_filters.py` | 14 tests | Required/exclude tag matching, broken tag auto-exclude |
-| `tests/test_vm_manager.py` | 1 test | Regression: connect() closes existing connections before reconnect |
+| `tests/ansible_deployer/test_integration.py` | 45 tests | Config (load/save/search/multi-host), AnsibleExecutor, MetadataManager, VMManager (multi-host connect/list/lookup/tag-ops/network/errors), full workflow |
+| `tests/ansible_deployer/test_allocate_vms.py` | 43 tests | VM allocation, multi-host allocation, auto-exclude broken tag, find available VMs |
+| `tests/vm_tools_common/test_vm_operations.py` | 45 tests | Tag CRUD, IP resolution (ARP/agent/lease, loopback filtering), state strings |
+| `tests/vm_tools_common/test_metadata_manager.py` | 41 tests | MetadataManager get/set/claim/clear, bulk writes, XML namespace handling |
+| `tests/ansible_deployer/test_log_prefix.py` | 20 tests | Prefix sanitization, subdirectory creation, repeat task ID suffixes |
+| `tests/vm_tools_common/test_tag_filters.py` | 14 tests | Required/exclude tag matching, broken tag auto-exclude |
+| `tests/ansible_deployer/test_vm_manager.py` | 1 test | Regression: connect() closes existing connections before reconnect |
 
 **Total shared/deployer tests: 209**
 

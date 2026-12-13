@@ -6,7 +6,12 @@
     flake-utils.url = "github:numtide/flake-utils";
   };
 
-  outputs = { self, nixpkgs, flake-utils }:
+  outputs =
+    {
+      self,
+      nixpkgs,
+      flake-utils,
+    }:
     let
       # Overlay providing our packages
       overlay = final: prev: {
@@ -14,26 +19,29 @@
         vm-manager = self.packages.${final.stdenv.hostPlatform.system}.vm-manager;
       };
     in
-    flake-utils.lib.eachDefaultSystem (system:
+    flake-utils.lib.eachDefaultSystem (
+      system:
       let
         pkgs = nixpkgs.legacyPackages.${system};
-        
+
         # Python package set
-        pythonEnv = pkgs.python3.withPackages (ps: with ps; [
-          libvirt
-          click
-          pydantic
-          rich
-          jinja2
-          pyyaml
-          paramiko
-          # Development dependencies
-          pytest
-          pytest-asyncio
-          black
-          ruff
-          mypy
-        ]);
+        pythonEnv = pkgs.python3.withPackages (
+          ps: with ps; [
+            libvirt
+            click
+            pydantic
+            rich
+            jinja2
+            pyyaml
+            paramiko
+            # Development dependencies
+            pytest
+            pytest-asyncio
+            black
+            ruff
+            mypy
+          ]
+        );
 
         # Runtime dependencies
         runtimeDeps = with pkgs; [
@@ -43,7 +51,63 @@
           python3
         ];
 
-      in {
+        # Every package is built from the whole repo so the shared tests/ tree is
+        # available; sourceRoot selects the package's own pyproject.toml.
+        src = nixpkgs.lib.fileset.toSource {
+          root = ./.;
+          fileset = nixpkgs.lib.fileset.unions [
+            ./packages
+            ./tests
+            ./pytest.ini
+          ];
+        };
+
+        mkPackage =
+          {
+            pname,
+            directory,
+            testPath,
+            description,
+            mainProgram ? null,
+            ...
+          }@args:
+          pkgs.python3Packages.buildPythonPackage (
+            {
+              version = "0.1.0";
+              pyproject = true;
+              inherit src;
+              sourceRoot = "${src.name}/packages/${directory}";
+
+              build-system = with pkgs.python3Packages; [ setuptools ];
+
+              nativeCheckInputs = with pkgs.python3Packages; [
+                pytestCheckHook
+                pytest-asyncio
+              ];
+              enabledTestPaths = [ "../../tests/${testPath}" ];
+              pytestFlags = [
+                "-p"
+                "no:cacheprovider"
+              ]; # source root is read-only above the package dir
+
+              meta = {
+                inherit description;
+                homepage = "https://github.com/dvaerum/ansible-vm-deployer";
+                license = pkgs.lib.licenses.mit;
+                platforms = pkgs.lib.platforms.linux;
+              }
+              // pkgs.lib.optionalAttrs (mainProgram != null) { inherit mainProgram; };
+            }
+            // removeAttrs args [
+              "directory"
+              "testPath"
+              "description"
+              "mainProgram"
+            ]
+          );
+
+      in
+      {
         # Development shell
         devShells.default = pkgs.mkShell {
           buildInputs = with pkgs; [
@@ -52,13 +116,14 @@
             python3Packages.setuptools
             python3Packages.wheel
           ];
-          
+
           packages = [
             pythonEnv
-          ] ++ runtimeDeps;
+          ]
+          ++ runtimeDeps;
 
           shellHook = ''
-            export PYTHONPATH="$PWD/src:$PYTHONPATH"
+            export PYTHONPATH="$PWD/packages/vm-tools-common/src:$PWD/packages/vm-manager/src:$PWD/packages/ansible-deployer/src:$PYTHONPATH"
             export LIBVIRT_DEFAULT_URI="qemu:///system"
             echo "Ansible Deployer Development Shell"
             echo "Python: $(python --version)"
@@ -68,81 +133,41 @@
 
         # Packages
         packages = {
-          # Ansible Deployer package
-          ansible-deployer = pkgs.python3Packages.buildPythonPackage {
-            pname = "ansible-deployer";
-            version = "0.1.0";
-            
-            pyproject = true;
-            
-            src = ./.;
-            
-            build-system = with pkgs.python3Packages; [
-              setuptools
-              wheel
-            ];
-            
-            propagatedBuildInputs = with pkgs.python3Packages; [
-              libvirt
-              click
-              pydantic
-              rich
-              jinja2
-              pyyaml
-              paramiko
-            ];
-
-            nativeCheckInputs = with pkgs.python3Packages; [
-              pytest
-              pytest-asyncio
-            ];
-
-            doCheck = false;  # Skip tests during build (run separately)
-            dontCheckRuntimeDeps = true;  # Ansible provided via system package
-
-            meta = with pkgs.lib; {
-              description = "Deploy Ansible playbooks to libvirt-managed VMs with automatic cleanup";
-              homepage = "https://github.com/dvaerum/ansible-vm-deployer";
-              license = licenses.mit;
-              platforms = platforms.linux;
-              mainProgram = "ansible-deployer";
-            };
+          vm-tools-common = mkPackage {
+            pname = "vm-tools-common";
+            directory = "vm-tools-common";
+            testPath = "vm_tools_common";
+            description = "Shared libvirt helpers (tags, metadata, IP resolution) for the VM management tools";
+            propagatedBuildInputs = with pkgs.python3Packages; [ libvirt ];
           };
 
-          # VM Manager package
-          vm-manager = pkgs.python3Packages.buildPythonPackage {
+          ansible-deployer = mkPackage {
+            pname = "ansible-deployer";
+            directory = "ansible-deployer";
+            testPath = "ansible_deployer";
+            description = "Deploy Ansible playbooks to libvirt-managed VMs with automatic cleanup";
+            mainProgram = "ansible-deployer";
+            propagatedBuildInputs =
+              (with pkgs.python3Packages; [
+                click
+                pydantic
+                rich
+                jinja2
+                pyyaml
+              ])
+              ++ [ self.packages.${system}.vm-tools-common ];
+            dontCheckRuntimeDeps = true; # ansible-core is provided via the system ansible package
+          };
+
+          vm-manager = mkPackage {
             pname = "vm-manager";
-            version = "0.1.0";
-            
-            pyproject = true;
-            
-            src = ./.;
-            
-            build-system = with pkgs.python3Packages; [
-              setuptools
-              wheel
+            directory = "vm-manager";
+            testPath = "vm_manager";
+            description = "Monitor libvirt VMs and manage tags based on SSH connectivity";
+            mainProgram = "vm-manager";
+            propagatedBuildInputs = (with pkgs.python3Packages; [ paramiko ]) ++ [
+              self.packages.${system}.vm-tools-common
             ];
-            
-            propagatedBuildInputs = with pkgs.python3Packages; [
-              libvirt
-              paramiko
-            ];
-
-            nativeCheckInputs = with pkgs.python3Packages; [
-              pytest
-              pytest-asyncio
-            ];
-
-            doCheck = false;  # Skip tests during build (run separately)
-            dontCheckRuntimeDeps = true;  # Shares pyproject.toml with ansible-deployer
-
-            meta = with pkgs.lib; {
-              description = "Monitor libvirt VMs and manage tags based on SSH connectivity";
-              homepage = "https://github.com/dvaerum/ansible-vm-deployer";
-              license = licenses.mit;
-              platforms = platforms.linux;
-              mainProgram = "vm-manager";
-            };
           };
 
           # Default package is ansible-deployer
@@ -155,25 +180,30 @@
           default = {
             type = "app";
             program = "${self.packages.${system}.ansible-deployer}/bin/ansible-deployer";
+            meta = self.packages.${system}.ansible-deployer.meta;
           };
 
           # Ansible deployer app
           ansible-deployer = {
             type = "app";
             program = "${self.packages.${system}.ansible-deployer}/bin/ansible-deployer";
+            meta = self.packages.${system}.ansible-deployer.meta;
           };
 
           # VM manager app
           vm-manager = {
             type = "app";
             program = "${self.packages.${system}.vm-manager}/bin/vm-manager";
+            meta = self.packages.${system}.vm-manager.meta;
           };
         };
-      }) // {
-        # Overlay for nixpkgs
-        overlays.default = overlay;
+      }
+    )
+    // {
+      # Overlay for nixpkgs
+      overlays.default = overlay;
 
-        # NixOS module
-        nixosModules.vm-manager = import ./nixos-modules/vm-manager.nix;
-      };
+      # NixOS module
+      nixosModules.vm-manager = import ./nixos-modules/vm-manager.nix;
+    };
 }

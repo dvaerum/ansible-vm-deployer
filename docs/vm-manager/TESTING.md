@@ -22,10 +22,10 @@ The project has **424 comprehensive unit tests** (214 shared/deployer + 210 vm-m
 | Test File | Tests | Coverage |
 |-----------|-------|----------|
 | `tests/conftest.py` | Fixtures | `make_mock_domain()`, `make_mock_conn()` helpers |
-| `tests/test_tag_filters.py` | 14 | `vm_matches_tags()` — required/exclude tags |
-| `tests/test_vm_operations.py` | 50 | Tag CRUD, IP resolution, state strings, setMetadata API, XML fallback (includes parametrized) |
-| `tests/test_metadata_manager.py` | 41 | MetadataManager get/set/claim/clear |
-| `tests/test_allocate_vms.py` | 43 | VM allocation, multi-host allocation, auto-exclude broken |
+| `tests/vm_tools_common/test_tag_filters.py` | 14 | `vm_matches_tags()` — required/exclude tags |
+| `tests/vm_tools_common/test_vm_operations.py` | 50 | Tag CRUD, IP resolution, state strings, setMetadata API, XML fallback (includes parametrized) |
+| `tests/vm_tools_common/test_metadata_manager.py` | 41 | MetadataManager get/set/claim/clear |
+| `tests/ansible_deployer/test_allocate_vms.py` | 43 | VM allocation, multi-host allocation, auto-exclude broken |
 | `tests/vm_manager/test_tag_cleaner.py` | 91 | Two-phase timeout (Phase 1/2 success/timeout/recovery), `_wait_for_vm_ssh` helper, race conditions #3/#6/#7, broken tag, in_use check, on-broken script, retry logic, configurable timeout, return values, repair flow, CancelledError handling |
 | `tests/vm_manager/test_daemon.py` | 74 | Event filtering, stale tags, startup scan, stale scan loop, auto-exclude broken_tag, broken_timeout/on_broken_delay init and defaults |
 | `tests/vm_manager/test_ssh_checker.py` | 23 | Uptime verification, string return values |

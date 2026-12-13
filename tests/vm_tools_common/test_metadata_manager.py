@@ -8,7 +8,7 @@ from datetime import datetime
 import pytest
 import libvirt
 
-from ansible_deployer.metadata_manager import MetadataManager
+from vm_tools_common.metadata_manager import MetadataManager
 from tests.conftest import make_mock_domain, SAMPLE_METADATA_XML
 
 
@@ -224,7 +224,7 @@ class TestGetAllMetadata:
 class TestMarkInUse:
     """Tests for MetadataManager.mark_in_use()."""
 
-    @patch("ansible_deployer.metadata_manager.datetime")
+    @patch("vm_tools_common.metadata_manager.datetime")
     def test_sets_all_fields(self, mock_datetime):
         """mark_in_use writes in_use, task_id, and started_at atomically."""
         fake_now = datetime(2026, 1, 15, 10, 30, 0)
@@ -371,7 +371,7 @@ class TestTryClaim:
 class TestMarkAvailable:
     """Tests for MetadataManager.mark_available()."""
 
-    @patch("ansible_deployer.metadata_manager.datetime")
+    @patch("vm_tools_common.metadata_manager.datetime")
     def test_sets_fields_correctly(self, mock_datetime):
         """mark_available resets in_use and task_id, sets finished_at."""
         fake_now = datetime(2026, 3, 20, 15, 45, 0)

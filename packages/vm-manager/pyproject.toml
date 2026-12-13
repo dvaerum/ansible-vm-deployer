@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=77.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vm-manager"
+version = "0.1.0"
+description = "Monitor libvirt VMs and manage tags based on SSH connectivity"
+authors = [{name = "Dennis Vestergaard Værum", email = "github@varum.dk"}]
+license = "MIT"
+requires-python = ">=3.9"
+dependencies = [
+    "vm-tools-common",
+    "paramiko>=3.0.0",
+]
+
+[project.scripts]
+vm-manager = "vm_manager.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

@@ -30,11 +30,11 @@ nix run
 ### Traditional Python Installation
 
 ```bash
-# Install in development mode
-pip install -e .
+# Install in development mode (shared library first)
+pip install -e packages/vm-tools-common -e packages/ansible-deployer
 
 # Or install from source
-pip install .
+pip install packages/vm-tools-common packages/ansible-deployer
 ```
 
 ## Configuration

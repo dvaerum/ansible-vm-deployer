@@ -2192,10 +2192,13 @@ class TestOnBrokenScript:
             mock_proc.returncode = 0
             mock_exec.return_value = mock_proc
 
+            async def await_and_return(coro, timeout):
+                return await coro
+
             with patch(
                 'asyncio.wait_for', new_callable=AsyncMock
             ) as mock_wait_for:
-                mock_wait_for.return_value = (b"", b"")
+                mock_wait_for.side_effect = await_and_return
 
                 result = await cleaner._run_on_broken_script(
                     "test-vm", "test-uuid-123", "10.0.0.5"

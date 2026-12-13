@@ -103,8 +103,8 @@ python -m ansible_deployer deploy --tag test --playbook ./playbooks/example-setu
 #### Traditional Python Setup
 
 ```bash
-# Install dependencies
-pip install -e .
+# Install the packages (shared library first)
+pip install -e packages/vm-tools-common -e packages/ansible-deployer -e packages/vm-manager
 
 # Run the application
 ansible-deployer deploy --tag test --playbook ./playbooks/example-setup.yml
@@ -430,26 +430,29 @@ Environment variables are also available inside your Ansible playbooks:
 
 ```
 .
-├── src/
-│   ├── ansible_deployer/      # Ansible deployment tool
-│   │   ├── cli.py             # Command-line interface
-│   │   ├── vm_manager.py      # libvirt VM management
-│   │   ├── ansible_executor.py # Ansible playbook execution
-│   │   ├── vm_reset.py        # VM reset functionality
-│   │   ├── metadata_manager.py # VM metadata management
-│   │   └── config.py          # Configuration management
-│   ├── vm_manager/            # VM monitoring tool
-│   │   ├── cli.py             # Command-line interface
-│   │   ├── daemon.py          # Main daemon with signal handling
-│   │   ├── event_monitor.py  # Libvirt event monitoring
-│   │   ├── ssh_checker.py    # SSH connectivity verification
-│   │   ├── tag_cleaner.py    # Tag cleanup orchestration
-│   │   └── vm_tracker.py     # Session management
-│   └── vm_tools_common/       # Shared library
-│       ├── vm_operations.py   # Common VM operations
-│       ├── libvirt_connection.py # Connection management
-│       ├── tag_filters.py     # Tag filtering logic
-│       └── exceptions.py      # Common exceptions
+├── packages/                  # One pyproject.toml per Python package
+│   ├── ansible-deployer/      # Ansible deployment tool
+│   │   └── src/ansible_deployer/
+│   │       ├── cli.py             # Command-line interface
+│   │       ├── vm_manager.py      # libvirt VM management
+│   │       ├── ansible_executor.py # Ansible playbook execution
+│   │       ├── vm_reset.py        # VM reset functionality
+│   │       └── config.py          # Configuration management
+│   ├── vm-manager/            # VM monitoring daemon
+│   │   └── src/vm_manager/
+│   │       ├── cli.py             # Command-line interface
+│   │       ├── daemon.py          # Main daemon with signal handling
+│   │       ├── event_monitor.py   # Libvirt event monitoring
+│   │       ├── ssh_checker.py     # SSH connectivity verification
+│   │       ├── tag_cleaner.py     # Tag cleanup orchestration
+│   │       └── vm_tracker.py      # Session management
+│   └── vm-tools-common/       # Shared library (used by both tools)
+│       └── src/vm_tools_common/
+│           ├── vm_operations.py   # Common VM operations
+│           ├── metadata_manager.py # VM metadata management
+│           ├── libvirt_connection.py # Connection management
+│           ├── tag_filters.py     # Tag filtering logic
+│           └── exceptions.py      # Common exceptions
 ├── docs/
 │   ├── [ansible_deployer docs] # Ansible Deployer documentation
 │   └── vm-manager/            # VM Manager documentation
@@ -460,18 +463,18 @@ Environment variables are also available inside your Ansible playbooks:
 │   ├── vm-manager.nix         # NixOS module
 │   ├── example-configuration.nix # Configuration examples
 │   └── README.md              # Module documentation
-├── tests/                     # Test suite (424 tests)
+├── tests/                     # Test suite, one directory per package
 │   ├── conftest.py            # Shared test fixtures
-│   ├── test_*.py              # Common tests (tag filters, VM ops, allocation)
 │   ├── ansible_deployer/      # Ansible Deployer tests
-│   └── vm_manager/            # VM Manager tests
+│   ├── vm_manager/            # VM Manager tests
+│   └── vm_tools_common/       # Shared library tests
 ├── playbooks/                 # Example Ansible playbooks
 ├── ansible-wrapper.sh         # Customizable Ansible wrapper script
 ├── config.example.yaml        # Configuration template
 ├── CHANGELOG.md               # Version history
 ├── LICENSE                    # MIT License
 ├── flake.nix                  # Nix flake configuration
-├── pyproject.toml             # Python project configuration
+├── pyproject.toml             # Shared black/ruff/mypy configuration
 └── README.md                  # This file
 ```
 
@@ -524,12 +527,14 @@ nix develop
 # Run tests
 sudo nix develop -c python3 -m pytest tests/ -v
 
+# `nix build` / `nix flake check` also run each package's tests (tests/<package>/)
+
 # Format code
-black src/
-ruff check src/
+black packages/
+ruff check packages/
 
 # Type checking
-mypy src/
+mypy packages/*/src
 ```
 
 ### Test Suite

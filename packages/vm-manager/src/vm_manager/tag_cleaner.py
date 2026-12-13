@@ -14,7 +14,7 @@ import libvirt
 
 from vm_tools_common.vm_operations import get_vm_ip, get_vm_tags, remove_vm_tag, add_vm_tag
 from vm_tools_common.exceptions import VMNotFoundException
-from ansible_deployer.metadata_manager import MetadataManager
+from vm_tools_common.metadata_manager import MetadataManager
 from .ssh_checker import SSHChecker
 from .vm_tracker import VMTracker
 

@@ -146,26 +146,29 @@ Total Documentation: 5,625+ lines
 
 ```
 ansible-vm-deployer/
-├── src/
-│   ├── ansible_deployer/      # Ansible deployment tool
-│   │   ├── cli.py             # Command-line interface
-│   │   ├── vm_manager.py      # VM management
-│   │   ├── ansible_executor.py # Playbook execution
-│   │   ├── vm_reset.py        # VM reset functionality
-│   │   ├── metadata_manager.py # Metadata management
-│   │   └── config.py          # Configuration
-│   ├── vm_manager/            # VM monitoring tool (NEW)
-│   │   ├── cli.py             # Command-line interface
-│   │   ├── daemon.py          # Main daemon
-│   │   ├── event_monitor.py  # Event monitoring
-│   │   ├── ssh_checker.py    # SSH connectivity
-│   │   ├── tag_cleaner.py    # Tag cleanup
-│   │   └── vm_tracker.py     # Session management
-│   └── vm_tools_common/       # Shared library (NEW)
-│       ├── vm_operations.py   # Common VM operations
-│       ├── libvirt_connection.py # Connection management
-│       ├── tag_filters.py     # Tag filtering
-│       └── exceptions.py      # Common exceptions
+├── packages/                  # One pyproject.toml per Python package
+│   ├── ansible-deployer/      # Ansible deployment tool
+│   │   └── src/ansible_deployer/
+│   │       ├── cli.py             # Command-line interface
+│   │       ├── vm_manager.py      # libvirt VM management
+│   │       ├── ansible_executor.py # Ansible playbook execution
+│   │       ├── vm_reset.py        # VM reset functionality
+│   │       └── config.py          # Configuration management
+│   ├── vm-manager/            # VM monitoring daemon
+│   │   └── src/vm_manager/
+│   │       ├── cli.py             # Command-line interface
+│   │       ├── daemon.py          # Main daemon with signal handling
+│   │       ├── event_monitor.py   # Libvirt event monitoring
+│   │       ├── ssh_checker.py     # SSH connectivity verification
+│   │       ├── tag_cleaner.py     # Tag cleanup orchestration
+│   │       └── vm_tracker.py      # Session management
+│   └── vm-tools-common/       # Shared library (used by both tools)
+│       └── src/vm_tools_common/
+│           ├── vm_operations.py   # Common VM operations
+│           ├── metadata_manager.py # VM metadata management
+│           ├── libvirt_connection.py # Connection management
+│           ├── tag_filters.py     # Tag filtering logic
+│           └── exceptions.py      # Common exceptions
 ├── docs/
 │   ├── QUICKSTART.md          # Quick start guide
 │   ├── USAGE.md               # Ansible deployer usage
@@ -183,11 +186,12 @@ ansible-vm-deployer/
 │   ├── example-configuration.nix # Examples
 │   └── README.md              # Module docs
 ├── tests/
-│   ├── ansible_deployer/      # Deployer + shared tests
-│   └── vm_manager/            # 174 tests
+│   ├── ansible_deployer/      # Deployer tests
+│   ├── vm_manager/            # VM Manager tests
+│   └── vm_tools_common/       # Shared library tests
 ├── playbooks/                 # Example playbooks
 ├── flake.nix                  # Nix packages + overlay
-├── pyproject.toml             # Python packaging
+├── pyproject.toml             # Shared black/ruff/mypy configuration
 ├── CHANGELOG.md               # Version history
 └── README.md                  # Main documentation
 ```

@@ -15,7 +15,7 @@ import sys
 from typing import List, Optional
 import libvirt
 
-from ansible_deployer.metadata_manager import MetadataManager
+from vm_tools_common.metadata_manager import MetadataManager
 from vm_tools_common.libvirt_connection import LibvirtConnection
 from vm_tools_common.tag_filters import vm_matches_tags
 from vm_tools_common.vm_operations import get_vm_tags

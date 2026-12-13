@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed - Packaging
+
+- **Split into three Python packages** under `packages/`: `vm-tools-common` (shared library), `ansible-deployer` and `vm-manager`, each with its own `pyproject.toml` and accurate dependencies. Previously `vm-manager` was built from the `ansible-deployer` project and reached into `ansible_deployer.metadata_manager`.
+- **`MetadataManager` moved** from `ansible_deployer.metadata_manager` to `vm_tools_common.metadata_manager`.
+- **Tests run during `nix build` / `nix flake check`** (`doCheck`); `tests/` is split into `ansible_deployer/`, `vm_manager/` and `vm_tools_common/`, one per package.
+- Fixed the setuptools license deprecation warnings, the missing `meta` on flake apps, and an un-awaited coroutine in a `test_tag_cleaner.py` test.
+
 ### Changed - VM Manager (Two-Phase Broken VM Timeout)
 
 - **Two-phase timeout replaces single `--max-wait-time`** — The broken VM detection and repair script are now on independent, configurable timers. Previously, both the `broken` tag and the `--on-broken` repair script triggered simultaneously after `--max-wait-time` (default 30 minutes). This allowed broken VMs to be re-allocated during the entire wait window. The new design splits this into two phases:

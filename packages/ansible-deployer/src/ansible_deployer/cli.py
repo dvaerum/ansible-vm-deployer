@@ -18,7 +18,7 @@ import time
 from .config import Config
 from .vm_manager import VMManager, VMNotFoundException, NoAvailableVMException
 from .ansible_executor import AnsibleExecutor, AnsibleExecutionError
-from .metadata_manager import MetadataManager
+from vm_tools_common.metadata_manager import MetadataManager
 from .vm_reset import VMResetManager, VMResetError
 from . import signal_handler
 

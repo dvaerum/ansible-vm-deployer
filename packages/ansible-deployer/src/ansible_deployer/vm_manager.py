@@ -24,7 +24,7 @@ from vm_tools_common import (
     vm_matches_tags,
 )
 from .config import LibvirtConnectionConfig
-from .metadata_manager import MetadataManager
+from vm_tools_common.metadata_manager import MetadataManager
 
 logger = logging.getLogger(__name__)
 

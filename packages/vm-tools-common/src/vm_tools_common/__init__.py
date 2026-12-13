@@ -17,6 +17,7 @@ from .vm_operations import (
 )
 from .libvirt_connection import LibvirtConnection
 from .tag_filters import vm_matches_tags
+from .metadata_manager import MetadataManager
 
 __all__ = [
     "VMNotFoundException",
@@ -30,4 +31,5 @@ __all__ = [
     "get_state_string",
     "LibvirtConnection",
     "vm_matches_tags",
+    "MetadataManager",
 ]

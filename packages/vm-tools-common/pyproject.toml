@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=77.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vm-tools-common"
+version = "0.1.0"
+description = "Shared libvirt helpers (tags, metadata, IP resolution) for the VM management tools"
+authors = [{name = "Dennis Vestergaard Værum", email = "github@varum.dk"}]
+license = "MIT"
+requires-python = ">=3.9"
+dependencies = [
+    "libvirt-python>=9.0.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]

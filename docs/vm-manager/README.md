@@ -536,7 +536,7 @@ If using `--ssh-password-file`:
 
 ## Contributing
 
-This tool is part of the `ansible-vm-deployer` project. See the main [CONTRIBUTING.md](../../CONTRIBUTING.md) for guidelines.
+This tool is part of the `ansible-vm-deployer` project. See the [Development section of the main README](../../README.md#development) for guidelines.
 
 ### Running Tests
 
@@ -547,10 +547,10 @@ Before submitting changes:
 sudo nix develop -c python3 -m pytest tests/vm_manager/ -v
 
 # Check code style
-sudo nix develop -c python3 -m ruff check src/vm_manager/
+sudo nix develop -c python3 -m ruff check packages/vm-manager/src/vm_manager/
 
 # Format code
-sudo nix develop -c python3 -m black src/vm_manager/
+sudo nix develop -c python3 -m black packages/vm-manager/src/vm_manager/
 ```
 
 ---
@@ -572,4 +572,4 @@ https://github.com/dvaerum/ansible-vm-deployer
 
 - [Architecture](ARCHITECTURE.md) - Detailed design and component documentation
 - [Testing](TESTING.md) - Test suite documentation and manual testing guides
-- [ansible-deployer](../ansible-deployer/README.md) - Complementary tool for Ansible deployment
+- [ansible-deployer](../../README.md) - Complementary tool for Ansible deployment
