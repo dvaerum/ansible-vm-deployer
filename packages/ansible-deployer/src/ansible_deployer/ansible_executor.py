@@ -96,7 +96,7 @@ class AnsibleExecutor:
             logger.info(f"Using wrapper script: {wrapper_script_path}")
         else:
             # Try to auto-detect wrapper script (legacy behavior)
-            auto_wrapper = (Path(__file__).parent.parent.parent / "ansible-wrapper.sh").resolve()
+            auto_wrapper = (Path(__file__).parents[4] / "ansible-wrapper.sh").resolve()
             if auto_wrapper.exists():
                 cmd = [str(auto_wrapper), str(playbook_path)]
                 logger.info(f"Auto-detected wrapper script: {auto_wrapper}")
